@@ -2,7 +2,7 @@
 
 ## Webapp, requirements, and build
 
-This repo includes a 3D graph visualizer for the A2 Euler circuit finder and the B1 vertex coloring algorithms. Build a directed or undirected graph in the browser, then run the algorithms and watch the result animate.
+This repo includes a 3D graph visualizer for the Bagian A algorithms in `src/A.py` and the B1 vertex coloring algorithms. Build a directed or undirected graph in the browser, inspect connectivity, then run Euler search or coloring and watch the result animate.
 
 Requirements:
 
@@ -33,7 +33,8 @@ The page can:
 - add or remove edges by clicking two vertices or by dragging
 - load presets such as C5, K4, House, Petersen, Utility, and Octahedral
 - generate cycles, complete graphs, complete bipartite graphs, random k-regular graphs, and random graphs
-- run A2 Euler circuit search, with the circuit drawn step by step
+- show graph facts: connected or not connected for an undirected graph, and weakly / strongly connected for a directed graph
+- run Euler circuit search from `src/A.py`, with the circuit drawn step by step
 - run B1 Welsh-Powell, smallest-last, random order, DSATUR, and heap DSATUR, with vertices colored in order
 
 Euler circuit mid-run on C8:
@@ -47,9 +48,13 @@ DSATUR coloring mid-run on the Petersen graph:
 The command-line programs are still available:
 
 ```bash
+python src/A.py
+python src/A1.py
 python src/A2.py
 python src/B1.py
 ```
+
+`src/A.py` is the combined Bagian A program. It reports connectivity and tree facts, then Eulerian status and one Euler circuit when the graph is Eulerian.
 
 ## Anggota
 
@@ -63,15 +68,15 @@ python src/B1.py
 
 | Bagian | Soal | Isi                                                | PIC      | Status                                 |
 | ------ | ---- | -------------------------------------------------- | -------- | -------------------------------------- |
-| A      | 1    | Cek keterhubungan + cek pohon                      |          | Belum                                  |
-| A      | 2    | Cek sirkuit Euler + Hierholzer                     | 13524011 | Kode ada di `src/A2.py`; laporan belum |
+| A      | 1    | Cek keterhubungan + cek pohon                      | 13524011 | Kode ada di `src/A1.py` dan `src/A.py`; laporan belum |
+| A      | 2    | Cek sirkuit Euler + Hierholzer                     | 13524011 | Kode ada di `src/A2.py` dan `src/A.py`; laporan belum |
 | B      | 1    | Pewarnaan greedy + eksperimen urutan titik         | 13524011 | Kode ada di `src/B1.py`; laporan belum |
 | B      | 2    | Hitung muka graf bidang + verifikasi Formula Euler |          | Belum                                  |
 | A      | -    | Laporan PDF gabungan Soal 1 dan 2                  |          | Belum                                  |
 | B      | -    | Laporan PDF gabungan Soal 1 dan 2                  |          | Belum                                  |
-| -      | -    | Visualizer 3D untuk A2 dan B1                      |          | Kode ada di `src/visualizer`           |
+| -      | -    | Visualizer 3D untuk Bagian A dan B1                | 13524011 | Kode ada di `src/visualizer`           |
 
-A2 dan B1 sudah dikerjakan di sisi kode. Visualizer 3D juga sudah bisa dijalankan. Yang masih perlu: A1, B2, rapikan keluaran jika masih ada, tulis laporan, dan cantumkan sumber belajar.
+A1, A2, dan B1 sudah dikerjakan di sisi kode. `src/A.py` menggabungkan A1 dan A2. Visualizer 3D memakai `src/A.py` dan `src/B1.py`. Yang masih perlu: B2, tulis laporan, dan cantumkan sumber belajar.
 
 ## Pembagian tugas dari soal
 
@@ -87,6 +92,8 @@ Setiap algoritma memakai masukan **matriks ketetanggaan** graf `G`.
 
 Keluaran yang diharapkan: terhubung / tidak terhubung, lalu pohon / bukan pohon.
 
+File saat ini: `src/A1.py`, digabung juga di `src/A.py`.
+
 **Soal 2**
 
 1. Algoritma cek apakah graf memiliki sirkuit Euler dengan memeriksa apakah setiap titik berderajat genap.
@@ -94,7 +101,7 @@ Keluaran yang diharapkan: terhubung / tidak terhubung, lalu pohon / bukan pohon.
 3. Gabungkan poin 1 dan 2: jika ada sirkuit Euler, keluarkan juga satu sirkuit Euler.
 4. Implementasi Python.
 
-File saat ini: `src/A2.py`.
+File saat ini: `src/A2.py`, digabung juga di `src/A.py`.
 
 ### Bagian B
 
@@ -120,6 +127,7 @@ Supaya pengumpulan tinggal dikemas:
 
 ```text
 src/
+  A.py
   A1.py
   A2.py
   B1.py
@@ -131,19 +139,35 @@ src/
 laporan/
   laporan_A.pdf
   laporan_B.pdf
+docs/
+  screenshots/
 README.md
 ```
 
-Saat ini sudah ada `src/A2.py`, `src/B1.py`, dan `src/visualizer`. File lain ditambahkan sesuai PIC masing-masing.
+Saat ini sudah ada `src/A.py`, `src/A1.py`, `src/A2.py`, `src/B1.py`, dan `src/visualizer`. File lain ditambahkan sesuai PIC masing-masing.
 
 ## Konvensi kode
 
 - Bahasa: Python
-- Dependensi: `numpy` untuk A2 dan B1, `flask` untuk visualizer
+- Dependensi: `numpy` untuk A1, A2, A, dan B1, `flask` untuk visualizer
 - Matriks ketetanggaan: baris = titik asal, kolom = titik tujuan
 - Indeks titik mulai dari `0`
 - Graf tak berarah: matriks harus simetris
-- Satu file `.py` per soal, sesuai aturan pengumpulan
+- Visualizer memakai `src/A.py` untuk fakta graf dan sirkuit Euler
+
+Menjalankan program gabungan Bagian A:
+
+```bash
+python src/A.py
+```
+
+Program meminta jenis graf, jumlah titik, lalu matriks ketetanggaan. Untuk graf tak berarah, program mencetak apakah graf terhubung dan apakah graf itu pohon. Untuk graf berarah, program mencetak keterhubungan lemah dan kuat. Setelah itu program mencetak apakah graf Eulerian, dan jika ya, satu sirkuit Euler.
+
+Menjalankan A1:
+
+```bash
+python src/A1.py
+```
 
 Menjalankan A2:
 

@@ -262,6 +262,11 @@ textarea {
   text-transform: uppercase;
 }
 
+#hud-facts[hidden],
+#hud-colors[hidden] {
+  display: none;
+}
+
 #hud-colors {
   display: inline-flex;
   align-items: center;

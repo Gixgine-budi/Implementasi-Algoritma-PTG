@@ -12,6 +12,7 @@ const matrixInput = document.getElementById("matrix-input");
 const directedSwitch = document.getElementById("directed-switch");
 const hudMode = document.getElementById("hud-mode");
 const hudCount = document.getElementById("hud-count");
+const hudFacts = document.getElementById("hud-facts");
 const hudColors = document.getElementById("hud-colors");
 const hudColorCount = document.getElementById("hud-color-count");
 const hudSwatches = document.getElementById("hud-swatches");
@@ -88,6 +89,7 @@ let yaw = 0.28;
 let pitch = 0.42;
 let radius = 7.2;
 let animToken = 0;
+let factsToken = 0;
 let previewLine = null;
 let resizingPanel = false;
 
@@ -131,10 +133,39 @@ function showColorHud(colors) {
   }));
 }
 
+function hideFactsHud() {
+  hudFacts.hidden = true;
+  hudFacts.textContent = "";
+}
+
+async function refreshFacts() {
+  const token = ++factsToken;
+  hideFactsHud();
+  if (!state.n) {
+    return;
+  }
+  try {
+    const facts = await post("/api/facts", { matrix: state.matrix, directed: state.directed });
+    if (token !== factsToken) return;
+    hudFacts.hidden = false;
+    if (facts.directed) {
+      const weak = facts.weakly_connected ? "weakly connected" : "not weakly connected";
+      const strong = facts.strongly_connected ? "strongly connected" : "not strongly connected";
+      hudFacts.textContent = `${weak} · ${strong}`;
+    } else {
+      hudFacts.textContent = facts.connected ? "connected" : "not connected";
+    }
+  } catch (error) {
+    if (token !== factsToken) return;
+    hideFactsHud();
+  }
+}
+
 function syncMatrixField() {
   matrixInput.value = matrixToText(state.matrix);
   hudMode.textContent = state.directed ? "directed" : "undirected";
   hudCount.textContent = `${state.n} vertices`;
+  refreshFacts();
 }
 
 function layoutRadius(n) {
@@ -746,11 +777,11 @@ function maybeDirect(matrix) {
   return matrix;
 }
 
-function cycleMatrix(n) {
+function cycleMatrix(n, directed = state.directed) {
   const matrix = emptyMatrix(n);
   for (let i = 0; i < n; i += 1) {
     const j = (i + 1) % n;
-    if (state.directed) matrix[i][j] = 1;
+    if (directed) matrix[i][j] = 1;
     else addUndirected(matrix, i, j);
   }
   return matrix;
@@ -892,7 +923,7 @@ function loadPreset(name) {
   } else if (name === "octahedral") {
     setGraph(octahedralMatrix(), false);
   } else if (name === "directed") {
-    setGraph(cycleMatrix(3), true);
+    setGraph(cycleMatrix(3, true), true);
   }
   setStatus(`Loaded preset ${name}.`);
 }
