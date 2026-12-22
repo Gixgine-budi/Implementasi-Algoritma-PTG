@@ -1,0 +1,130 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\setlist[enumerate]{itemsep=0.25em,topsep=0.35em}
+\setlist[itemize]{itemsep=0.2em,topsep=0.3em}
+
+\title{Laporan Bagian A\\MA3051 Teori Graf}
+\author{Muhammad Iqbal Raihan\\135524011 \and Nama Anggota 2\\NIM Anggota 2 \and Nama Anggota 3\\NIM Anggota 3}
+\date{Desember 2026}
+
+\begin{document}
+\maketitle
+
+\section{Pendahuluan}
+
+Laporan ini membahas Soal 1 dan Soal 2 pada Bagian A. Masukan setiap algoritma adalah matriks ketetanggaan \(A\) dari graf \(G\). Indeks titik dimulai dari \(0\). Untuk graf tak berarah, \(A\) diasumsikan simetris.
+
+Implementasi yang dilaporkan ada pada \texttt{src/A1.py}, \texttt{src/A2.py}, dan gabungan keduanya di \texttt{src/A.py}.
+
+\section{Soal 1: Keterhubungan dan pohon}
+
+\subsection{Algoritma cek keterhubungan}
+
+Graf tak berarah \(G\) terhubung jika setiap pasang titik dapat dihubungkan oleh suatu lintasan. Titik terasing tetap dihitung sebagai bagian graf.
+
+\begin{enumerate}
+  \item Jika \(A\) bukan matriks persegi, nyatakan graf tidak terhubung.
+  \item Jika graf tidak memiliki titik, nyatakan terhubung.
+  \item Pilih satu titik awal \(s\).
+  \item Lakukan DFS dari \(s\) pada matriks ketetanggaan. Tandai setiap titik yang tercapai.
+  \item Jika ada titik yang tidak tertandai, graf tidak terhubung. Jika semua titik tertandai, graf terhubung.
+\end{enumerate}
+
+Untuk graf berarah, program juga memeriksa keterhubungan lemah dan kuat. Keterhubungan lemah dicek dengan mengabaikan arah sisi, lalu memakai algoritma keterhubungan tak berarah. Keterhubungan kuat dicek dengan DFS maju dan DFS mundur dari satu titik awal: setiap titik harus tercapai pada kedua arah.
+
+\subsection{Algoritma cek pohon}
+
+Graf tak berarah \(G\) adalah pohon jika \(G\) terhubung dan memiliki tepat \(v-1\) sisi, dengan \(v\) banyaknya titik. Algoritma memakai hasil Soal 1 poin 1.
+
+\begin{enumerate}
+  \item Jika \(G\) tidak terhubung, nyatakan bukan pohon.
+  \item Jika \(G\) memiliki loop, nyatakan bukan pohon.
+  \item Hitung banyaknya sisi dari matriks ketetanggaan. Karena \(A\) simetris, jumlah seluruh entri sama dengan \(2e\).
+  \item Jika \(e = v-1\), nyatakan pohon. Jika tidak, nyatakan bukan pohon.
+\end{enumerate}
+
+\subsection{Kebenaran singkat}
+
+DFS dari satu titik menandai tepat titik-titik yang terhubung dengan titik awal. Karena itu, semua titik tertandai jika dan hanya jika graf terhubung.
+
+Jika graf sederhana tak berarah terhubung dan \(e = v-1\), maka graf itu tidak memuat siklus, sehingga graf itu pohon. Sebaliknya, setiap pohon terhubung dan memiliki tepat \(v-1\) sisi. Loop ditolak karena pohon adalah graf sederhana.
+
+\section{Soal 2: Sirkuit Euler dan Hierholzer}
+
+\subsection{Algoritma cek sirkuit Euler}
+
+Untuk graf tak berarah, \(G\) memiliki sirkuit Euler jika bagian graf yang memuat sisi terhubung dan setiap titik berderajat genap. Titik terasing diabaikan pada pemeriksaan Euler, karena titik itu tidak memakai sisi.
+
+\begin{enumerate}
+  \item Periksa keterhubungan setelah titik terasing diabaikan.
+  \item Hitung derajat setiap titik dari jumlah baris matriks, tanpa menghitung loop pada pemeriksaan genap-ganjil yang dipakai program untuk sisi biasa.
+  \item Jika ada titik berderajat ganjil, graf tidak memiliki sirkuit Euler.
+  \item Jika graf terhubung dan semua derajat genap, graf memiliki sirkuit Euler.
+\end{enumerate}
+
+Untuk graf berarah, setiap titik harus memenuhi derajat masuk sama dengan derajat keluar, dan graf harus terhubung lemah setelah titik terasing diabaikan.
+
+\subsection{Algoritma Hierholzer}
+
+Algoritma Hierholzer membangun satu sirkuit Euler pada graf Eulerian.
+
+\begin{enumerate}
+  \item Jika graf tidak Eulerian, berhenti dan nyatakan tidak ada sirkuit Euler.
+  \item Pilih titik awal yang tidak terasing.
+  \item Selama masih ada sisi keluar yang belum dipakai dari titik sekarang, pakai satu sisi itu, kurangi entri matriks, lalu pindah ke tetangga tersebut.
+  \item Jika titik sekarang tidak punya sisi tersisa, keluarkan titik itu ke sirkuit, lalu mundur ke titik sebelumnya.
+  \item Setelah semua sisi terpakai, balik urutan sirkuit.
+\end{enumerate}
+
+Pada graf tak berarah, pemakaian sisi \(\{u,v\}\) mengurangi \(A_{uv}\) dan \(A_{vu}\). Pada graf berarah, hanya \(A_{uv}\) yang dikurangi.
+
+\subsection{Algoritma gabungan}
+
+\begin{enumerate}
+  \item Jalankan algoritma cek sirkuit Euler.
+  \item Jika graf tidak Eulerian, keluarkan bahwa graf tidak memiliki sirkuit Euler.
+  \item Jika graf Eulerian, jalankan Hierholzer dan keluarkan satu sirkuit Euler.
+\end{enumerate}
+
+\section{Hasil pengamatan}
+
+Program diuji pada beberapa graf kecil. Keluaran berikut diambil dari fungsi pada \texttt{src/A.py}.
+
+\subsection{Graf tak berarah}
+
+\begin{enumerate}
+  \item Lintasan \(P_3\) dengan sisi \(0-1\) dan \(1-2\) terhubung dan merupakan pohon. Graf ini tidak Eulerian karena ada titik berderajat ganjil.
+  \item Graf bintang dengan titik pusat \(0\) dan daun \(1,2\) juga pohon.
+  \item Siklus \(C_4\) terhubung, bukan pohon, dan Eulerian. Salah satu sirkuit yang dihasilkan adalah \(0 \to 1 \to 2 \to 3 \to 0\).
+  \item \(K_3\) terhubung, bukan pohon, dan Eulerian. Salah satu sirkuit yang dihasilkan adalah \(0 \to 1 \to 2 \to 0\).
+  \item Lintasan \(0-1\) ditambah titik terasing \(2\) tidak terhubung dan bukan pohon. Graf ini juga tidak Eulerian.
+\end{enumerate}
+
+\subsection{Graf berarah}
+
+\begin{enumerate}
+  \item Siklus berarah \(0 \to 1 \to 2 \to 0\) terhubung lemah dan kuat, serta Eulerian. Sirkuit yang dihasilkan adalah \(0 \to 1 \to 2 \to 0\).
+  \item Lintasan berarah \(0 \to 1 \to 2\) terhubung lemah, tidak terhubung kuat, dan tidak Eulerian.
+  \item \(K_3\) tak berarah yang setiap sisinya diganti dua busur berlawanan arah adalah Eulerian sebagai graf berarah. Salah satu sirkuit yang dihasilkan adalah \(0 \to 1 \to 0 \to 2 \to 1 \to 2 \to 0\).
+\end{enumerate}
+
+\subsection{Catatan implementasi}
+
+Pemeriksaan pohon dan keterhubungan menghitung titik terasing, sedangkan pemeriksaan Euler mengabaikannya. Titik terasing memutus keterhubungan, tetapi tidak mencegah sirkuit Euler pada komponen yang memuat sisi.
+
+Hierholzer pada implementasi ini memilih tetangga pertama yang masih punya sisa sisi menurut urutan indeks. Karena itu, sirkuit yang keluar adalah salah satu sirkuit Euler, bukan satu-satunya kemungkinan.
+
+\section{Referensi}
+
+\begin{enumerate}
+  \item GeeksforGeeks. Hierholzer's Algorithm for directed graph.\\
+  \url{https://www.geeksforgeeks.org/dsa/hierholzers-algorithm-directed-graph/}
+  \item Bondy, J. A. dan Murty, U. S. R. \emph{Graph Theory with Applications}. Materi kuliah MA3051 Teori Graf dipakai untuk definisi keterhubungan, pohon, dan sirkuit Euler.
+\end{enumerate}
+
+\end{document}

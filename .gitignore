@@ -1,1 +1,13 @@
 __pycache__/
+laporan/*.aux
+laporan/*.log
+laporan/*.out
+laporan/*.synctex.gz
+laporan/*.toc
+laporan/*.fls
+laporan/*.fdb_latexmk
+laporan/*.blg
+laporan/*.bbl
+laporan/*.idx
+laporan/*.ind
+laporan/*.ilg
