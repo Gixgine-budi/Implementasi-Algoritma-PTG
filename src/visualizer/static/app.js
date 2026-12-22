@@ -23,7 +23,7 @@ const EDIT_HINTS = {
   navigate: "Drag a vertex to move it. Drag empty space to orbit.",
   "add-vertex": "Click empty space to place a vertex.",
   "remove-vertex": "Click a vertex to remove it.",
-  "add-edge": "Click two vertices, or drag from one vertex to another, to add an edge.",
+  "add-edge": "Click the source vertex, then the target, or drag from source to target.",
   "remove-edge": "Click an edge, click two vertices, or drag between vertices, to remove an edge.",
 };
 
@@ -270,6 +270,21 @@ function curvePoints(a, b, bend) {
   return new THREE.QuadraticBezierCurve3(a, mid, b).getPoints(28);
 }
 
+function edgeBend(i, j) {
+  if (state.directed && state.matrix[i]?.[j] && state.matrix[j]?.[i]) return 0.5;
+  return state.directed ? 0.2 : 0.34;
+}
+
+function placeArrow(cone, points) {
+  const tip = points[points.length - 2];
+  const end = points[points.length - 1];
+  const dir = end.clone().sub(tip);
+  if (dir.lengthSq() < 1e-8) dir.set(0, 1, 0);
+  dir.normalize();
+  cone.position.copy(end).addScaledVector(dir, -0.28);
+  cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+}
+
 function rebuildEdges() {
   for (const mesh of edgeMeshes) graphGroup.remove(mesh);
   edgeMeshes.length = 0;
@@ -291,7 +306,7 @@ function rebuildEdges() {
         edgeMeshes.push(loop);
         continue;
       }
-      const bend = state.directed && state.matrix[j][i] ? (i < j ? 0.42 : -0.42) : 0.34;
+      const bend = edgeBend(i, j);
       const points = curvePoints(a, b, bend);
       const geometry = new THREE.BufferGeometry().setFromPoints(points);
       const line = new THREE.Line(
@@ -302,14 +317,11 @@ function rebuildEdges() {
       graphGroup.add(line);
       edgeMeshes.push(line);
       if (state.directed) {
-        const tip = points[points.length - 2];
-        const end = points[points.length - 1];
         const cone = new THREE.Mesh(
-          new THREE.ConeGeometry(0.055, 0.16, 10),
-          new THREE.MeshBasicMaterial({ color: 0xd7c39a }),
+          new THREE.ConeGeometry(0.075, 0.2, 12),
+          new THREE.MeshBasicMaterial({ color: 0xf0c27a }),
         );
-        cone.position.copy(end).add(end.clone().sub(b).normalize().multiplyScalar(-0.18));
-        cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), end.clone().sub(tip).normalize());
+        placeArrow(cone, points);
         cone.userData = { i, j, arrow: true };
         graphGroup.add(cone);
         edgeMeshes.push(cone);
@@ -328,14 +340,12 @@ function updateEdges() {
       mesh.position.copy(a).add(new THREE.Vector3(0.22, 0.18, 0));
       continue;
     }
-    const points = curvePoints(a, b, bend ?? 0.34);
+    const points = curvePoints(a, b, edgeBend(i, j));
     if (arrow) {
-      const tip = points[points.length - 2];
-      const end = points[points.length - 1];
-      mesh.position.copy(end).add(end.clone().sub(b).normalize().multiplyScalar(-0.18));
-      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), end.clone().sub(tip).normalize());
+      placeArrow(mesh, points);
       continue;
     }
+    mesh.userData.bend = edgeBend(i, j);
     mesh.geometry.setFromPoints(points);
     mesh.geometry.attributes.position.needsUpdate = true;
   }
@@ -480,7 +490,12 @@ function setEditMode(mode) {
   document.querySelectorAll("[data-edit]").forEach((button) => {
     button.setAttribute("aria-pressed", button.dataset.edit === mode ? "true" : "false");
   });
-  editHint.textContent = EDIT_HINTS[mode];
+  const hint = mode === "add-edge" && !state.directed
+    ? "Click two vertices, or drag from one vertex to another, to add an edge."
+    : mode === "remove-edge" && !state.directed
+      ? "Click an edge, click two vertices, or drag between vertices, to remove an edge."
+      : EDIT_HINTS[mode];
+  editHint.textContent = hint;
   canvas.style.cursor = mode === "navigate" ? "grab" : "crosshair";
   setStatus(EDIT_HINTS[mode]);
 }
