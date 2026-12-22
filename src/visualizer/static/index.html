@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Graph Visualizer</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.1/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <aside id="panel">
+      <header>
+        <p class="eyebrow">MA3051</p>
+        <h1>Graph space</h1>
+        <p class="lede">Build a graph, then watch Euler circuits and vertex colorings unfold in 3D.</p>
+      </header>
+
+      <section>
+        <h2>Graph</h2>
+        <div class="switch-row">
+          <span>Undirected</span>
+          <button id="directed-switch" class="switch" type="button" aria-pressed="false">
+            <span class="knob"></span>
+          </button>
+          <span>Directed</span>
+        </div>
+
+        <div class="edit-menu">
+          <button class="edit-wide" data-edit="navigate" type="button" aria-pressed="true">Move</button>
+          <div class="btn-row">
+            <button data-edit="add-vertex" type="button" aria-pressed="false">Add vertex</button>
+            <button data-edit="remove-vertex" type="button" aria-pressed="false">Remove vertex</button>
+          </div>
+          <div class="btn-row">
+            <button data-edit="add-edge" type="button" aria-pressed="false">Add edge</button>
+            <button data-edit="remove-edge" type="button" aria-pressed="false">Remove edge</button>
+          </div>
+          <button class="edit-wide" id="clear-graph" type="button">Clear</button>
+        </div>
+        <p class="hint" id="edit-hint">Drag a vertex to move it. Drag empty space to orbit.</p>
+
+        <h3>Presets</h3>
+        <div class="btn-row wrap">
+          <button data-preset="cycle" type="button">C5</button>
+          <button data-preset="k4" type="button">K4</button>
+          <button data-preset="house" type="button">House</button>
+          <button data-preset="petersen" type="button">Petersen</button>
+          <button data-preset="utility" type="button">Utility</button>
+          <button data-preset="octahedral" type="button">Octahedral</button>
+          <button data-preset="directed" type="button">Directed cycle</button>
+        </div>
+
+        <h3>Generators</h3>
+        <div class="gen-row">
+          <label for="cycle-n">Cycle</label>
+          <input id="cycle-n" type="number" min="3" max="40" value="5" />
+          <button data-gen="cycle" type="button">Build</button>
+        </div>
+        <div class="gen-row">
+          <label for="complete-n">Complete</label>
+          <input id="complete-n" type="number" min="1" max="24" value="4" />
+          <button data-gen="complete" type="button">Build</button>
+        </div>
+        <div class="gen-row triple">
+          <label for="bipartite-m">Bipartite</label>
+          <input id="bipartite-m" type="number" min="1" max="20" value="3" />
+          <input id="bipartite-n" type="number" min="1" max="20" value="3" />
+          <button data-gen="bipartite" type="button">Build</button>
+        </div>
+        <div class="gen-row triple">
+          <label for="regular-n">k-regular</label>
+          <input id="regular-n" type="number" min="2" max="30" value="8" />
+          <input id="regular-k" type="number" min="0" max="29" value="3" />
+          <button data-gen="regular" type="button">Build</button>
+        </div>
+        <div class="gen-row">
+          <label for="random-n">Random</label>
+          <input id="random-n" type="number" min="1" max="40" value="8" />
+          <button data-gen="random" type="button">Build</button>
+        </div>
+
+        <label class="matrix-label" for="matrix-input">Adjacency matrix</label>
+        <textarea id="matrix-input" rows="6" spellcheck="false"></textarea>
+        <button id="apply-matrix" type="button">Apply matrix</button>
+      </section>
+
+      <section>
+        <h2>Algorithms</h2>
+        <h3>Euler circuit finder</h3>
+        <div class="btn-col">
+          <button data-run="euler" type="button">A2 Euler circuit</button>
+        </div>
+        <h3>Vertex coloring</h3>
+        <div class="btn-col">
+          <button data-run="welsh_powell" type="button">B1 Welsh-Powell</button>
+          <button data-run="smallest_last" type="button">B1 Smallest-last</button>
+          <button data-run="random" type="button">B1 Random order</button>
+          <button data-run="dsatur" type="button">B1 DSATUR</button>
+          <button data-run="dsatur_fast" type="button">B1 DSATUR heap</button>
+        </div>
+        <div class="btn-row algo-actions">
+          <button id="replay" type="button">Replay</button>
+          <button id="reset-view" type="button">Reset view</button>
+        </div>
+        <p id="status" class="status">Ready.</p>
+      </section>
+    </aside>
+    <div id="panel-resizer" role="separator" aria-orientation="vertical" aria-label="Resize menu"></div>
+    <main id="stage">
+      <canvas id="scene"></canvas>
+      <div id="hud">
+        <span id="hud-mode">undirected</span>
+        <span id="hud-count">0 vertices</span>
+        <span id="hud-colors" hidden>
+          <span id="hud-color-count">0 colors</span>
+          <span id="hud-swatches"></span>
+        </span>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
