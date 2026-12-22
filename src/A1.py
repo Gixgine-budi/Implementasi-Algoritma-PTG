@@ -160,7 +160,10 @@ def is_tree(graph: np.ndarray) -> bool:
     edges = 0
     for i in range(graph.shape[0]):
         for j in range(graph.shape[1]):
-            edges += graph[i, j]
+            if graph[i, j] > 1:
+                return False
+            if graph[i, j] != 0 and i != j:
+                edges += 1
 
     return edges == 2 * (graph.shape[0] - 1)
 
