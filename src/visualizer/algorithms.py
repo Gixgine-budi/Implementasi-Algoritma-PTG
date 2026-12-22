@@ -2,7 +2,7 @@
 
 B1 DSATUR functions return only the final coloring. The coloring order cannot
 be recovered uniquely from those colors, so this module re-runs the same
-decision process and records the order. A2/B1 sources are left unchanged.
+decision process and records the order. A/B1 sources are left unchanged.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ SRC_DIR = Path(__file__).resolve().parents[1]
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-import A2  # noqa: E402
+import A  # noqa: E402
 import B1  # noqa: E402
 
 
@@ -43,18 +43,36 @@ def _to_int_list(values) -> list[int]:
     return [int(v) for v in list(values)]
 
 
+def graph_facts(matrix, directed: bool) -> dict:
+    graph = _as_matrix(matrix)
+    if directed:
+        return {
+            "kind": "facts",
+            "directed": True,
+            "weakly_connected": bool(A.check_weakly_connected(graph, False)),
+            "strongly_connected": bool(A.check_strongly_connected(graph, False)),
+        }
+    if not A.check_symmetric(graph):
+        raise ValueError("Undirected graphs need a symmetric adjacency matrix.")
+    return {
+        "kind": "facts",
+        "directed": False,
+        "connected": bool(A.check_connected(graph, False)),
+    }
+
+
 def run_euler(matrix, directed: bool) -> dict:
     graph = _as_matrix(matrix)
-    if not directed and not A2.check_symmetric(graph):
+    if not directed and not A.check_symmetric(graph):
         raise ValueError("Undirected graphs need a symmetric adjacency matrix.")
 
     with _silence_stdout():
         if directed:
-            eulerian = bool(A2.check_eulerian_directed(graph, True))
-            circuit = A2.heirholzer_directed(graph, True) if eulerian else None
+            eulerian = bool(A.check_eulerian_directed(graph, True))
+            circuit = A.heirholzer_directed(graph, True) if eulerian else None
         else:
-            eulerian = bool(A2.check_eulerian_undirected(graph, True))
-            circuit = A2.heirholzer_undirected(graph, True) if eulerian else None
+            eulerian = bool(A.check_eulerian_undirected(graph, True))
+            circuit = A.heirholzer_undirected(graph, True) if eulerian else None
 
     circuit_list = _to_int_list(circuit) if circuit is not None else []
     return {

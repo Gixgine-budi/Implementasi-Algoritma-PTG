@@ -6,7 +6,7 @@ from pathlib import Path
 
 from flask import Flask, jsonify, request, send_from_directory
 
-from algorithms import run_coloring, run_euler
+from algorithms import graph_facts, run_coloring, run_euler
 
 ROOT = Path(__file__).resolve().parent
 app = Flask(__name__, static_folder=str(ROOT / "static"), static_url_path="")
@@ -15,6 +15,16 @@ app = Flask(__name__, static_folder=str(ROOT / "static"), static_url_path="")
 @app.get("/")
 def index():
     return send_from_directory(app.static_folder, "index.html")
+
+
+@app.post("/api/facts")
+def api_facts():
+    payload = request.get_json(force=True, silent=True) or {}
+    try:
+        result = graph_facts(payload.get("matrix", []), bool(payload.get("directed", False)))
+        return jsonify(result)
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
 
 
 @app.post("/api/euler")

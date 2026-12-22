@@ -144,7 +144,7 @@ def check_eulerian_directed(graph: np.ndarray, ignore_isolated: bool = True) -> 
             eulerian = False
             break
     
-    # determine if the graph is strongly connected
+    # determine if the graph is weakly connected
     strongly_connected = check_weakly_connected(graph, ignore_isolated)
     if not strongly_connected:
         eulerian = False
@@ -212,18 +212,15 @@ def heirholzer_directed(graph: np.ndarray, ignore_isolated: bool = True) -> np.n
                 new_graph[current, i] -= 1
                 stuck = False
                 break
-
-        print("debug: cur_path: ", cur_path)
         
         if stuck and len(cur_path) >= 1:
             circuit.append(cur_path.pop())
         elif stuck and len(cur_path) == 0:
             break
     
-    print("debug: circuit: ", circuit)
     circuit.reverse()
 
-    return circuit
+    return np.array(circuit, dtype=int)
 
 
 def heirholzer_undirected(graph: np.ndarray, ignore_isolated: bool = True) -> np.ndarray:
@@ -263,17 +260,14 @@ def heirholzer_undirected(graph: np.ndarray, ignore_isolated: bool = True) -> np
                 stuck = False
                 break
 
-        print("debug: cur_path: ", cur_path)
-        
         if stuck and len(cur_path) >= 1:
             circuit.append(cur_path.pop())
         elif stuck and len(cur_path) == 0:
             break
     
-    print("debug: circuit: ", circuit)
     circuit.reverse()
 
-    return circuit
+    return np.array(circuit, dtype=int)
 
 
 if __name__ == "__main__":
