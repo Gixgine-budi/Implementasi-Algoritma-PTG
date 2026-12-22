@@ -1,25 +1,77 @@
 # MA3051 Teori Graf - Tugas Kelompok
 
+## Webapp, requirements, and build
+
+This repo includes a 3D graph visualizer for the A2 Euler circuit finder and the B1 vertex coloring algorithms. Build a directed or undirected graph in the browser, then run the algorithms and watch the result animate.
+
+Requirements:
+
+- Python 3
+- `numpy`
+- `flask`
+- A browser with WebGL
+- Internet access on first load, because Three.js is loaded from a CDN
+
+Install the Python packages:
+
+```bash
+pip install numpy flask
+```
+
+From the repo root, start the visualizer:
+
+```bash
+python src/visualizer/app.py
+```
+
+Then open [http://127.0.0.1:8765](http://127.0.0.1:8765).
+
+The page can:
+
+- switch between undirected and directed graphs
+- add, remove, and move vertices
+- add or remove edges by clicking two vertices or by dragging
+- load presets such as C5, K4, House, Petersen, Utility, and Octahedral
+- generate cycles, complete graphs, complete bipartite graphs, random k-regular graphs, and random graphs
+- run A2 Euler circuit search, with the circuit drawn step by step
+- run B1 Welsh-Powell, smallest-last, random order, DSATUR, and heap DSATUR, with vertices colored in order
+
+Euler circuit mid-run on C8:
+
+![Euler circuit mid-run on C8](docs/screenshots/euler-circuit.png)
+
+DSATUR coloring mid-run on the Petersen graph:
+
+![DSATUR coloring mid-run on the Petersen graph](docs/screenshots/vertex-coloring.png)
+
+The command-line programs are still available:
+
+```bash
+python src/A2.py
+python src/B1.py
+```
+
 ## Anggota
 
-| Nama | NIM | Peran |
-| ---  | --- | ----- |
-| Muhammad Iqbal Raihan  | 135524011 | A2 |
-|      |     |       |
-|      |     |       |
+| Nama                  | NIM       | Peran  |
+| --------------------- | --------- | ------ |
+| Muhammad Iqbal Raihan | 135524011 | A2, B1 |
+|                       |           |        |
+|                       |           |        |
 
 ## Status pengerjaan
 
-| Bagian | Soal | Isi | PIC | Status |
-| --- | --- | --- | --- | --- |
-| A | 1 | Cek keterhubungan + cek pohon |  | Belum |
-| A | 2 | Cek sirkuit Euler + Hierholzer | 13524011 | Kode ada di `src/A2.py`; laporan belum |
-| B | 1 | Pewarnaan greedy + eksperimen urutan titik |  | Belum |
-| B | 2 | Hitung muka graf bidang + verifikasi Formula Euler |  | Belum |
-| A | - | Laporan PDF gabungan Soal 1 dan 2 |  | Belum |
-| B | - | Laporan PDF gabungan Soal 1 dan 2 |  | Belum |
+| Bagian | Soal | Isi                                                | PIC      | Status                                 |
+| ------ | ---- | -------------------------------------------------- | -------- | -------------------------------------- |
+| A      | 1    | Cek keterhubungan + cek pohon                      |          | Belum                                  |
+| A      | 2    | Cek sirkuit Euler + Hierholzer                     | 13524011 | Kode ada di `src/A2.py`; laporan belum |
+| B      | 1    | Pewarnaan greedy + eksperimen urutan titik         | 13524011 | Kode ada di `src/B1.py`; laporan belum |
+| B      | 2    | Hitung muka graf bidang + verifikasi Formula Euler |          | Belum                                  |
+| A      | -    | Laporan PDF gabungan Soal 1 dan 2                  |          | Belum                                  |
+| B      | -    | Laporan PDF gabungan Soal 1 dan 2                  |          | Belum                                  |
+| -      | -    | Visualizer 3D untuk A2 dan B1                      |          | Kode ada di `src/visualizer`           |
 
-A2 sudah dikerjakan di sisi kode. Yang masih perlu untuk A2: rapikan keluaran, tulis algoritma Hierholzer di laporan, dan cantumkan sumber belajar.
+A2 dan B1 sudah dikerjakan di sisi kode. Visualizer 3D juga sudah bisa dijalankan. Yang masih perlu: A1, B2, rapikan keluaran jika masih ada, tulis laporan, dan cantumkan sumber belajar.
 
 ## Pembagian tugas dari soal
 
@@ -54,6 +106,8 @@ File saat ini: `src/A2.py`.
 
 Masukan: matriks ketetanggaan dan urutan titik. Keluaran: pewarnaan titik sejati.
 
+File saat ini: `src/B1.py`.
+
 **Soal 2**
 
 1. Algoritma hitung banyak muka pada graf bidang.
@@ -70,18 +124,22 @@ src/
   A2.py
   B1.py
   B2.py
+  visualizer/
+    app.py
+    algorithms.py
+    static/
 laporan/
   laporan_A.pdf
   laporan_B.pdf
 README.md
 ```
 
-Saat ini baru ada `src/A2.py`. File lain ditambahkan sesuai PIC masing-masing.
+Saat ini sudah ada `src/A2.py`, `src/B1.py`, dan `src/visualizer`. File lain ditambahkan sesuai PIC masing-masing.
 
 ## Konvensi kode
 
 - Bahasa: Python
-- Dependensi yang sudah dipakai A2: `numpy`
+- Dependensi: `numpy` untuk A2 dan B1, `flask` untuk visualizer
 - Matriks ketetanggaan: baris = titik asal, kolom = titik tujuan
 - Indeks titik mulai dari `0`
 - Graf tak berarah: matriks harus simetris
@@ -94,6 +152,14 @@ python src/A2.py
 ```
 
 Program meminta jenis graf, jumlah titik, lalu matriks ketetanggaan. Jika graf Eulerian, program juga mencetak satu sirkuit Euler.
+
+Menjalankan B1:
+
+```bash
+python src/B1.py
+```
+
+Program meminta jumlah titik, matriks ketetanggaan, lalu jumlah percobaan urutan acak. Keluarannya memuat pewarnaan Welsh-Powell, smallest-last, DSATUR, dan hasil urutan acak.
 
 ## Isi laporan
 
