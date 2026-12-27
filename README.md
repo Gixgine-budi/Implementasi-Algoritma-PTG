@@ -2,7 +2,7 @@
 
 ## Webapp, requirements, and build
 
-This repo includes a 3D graph visualizer for the Bagian A algorithms in `src/A.py` and the Bagian B algorithms in `src/B.py`. Build a directed or undirected graph in the browser, inspect connectivity and trees, then run Euler search, coloring, or face counting and watch the result animate.
+This repo includes a graph visualizer for the Bagian A algorithms in `src/A.py` and the Bagian B algorithms in `src/B.py`. Build a directed or undirected graph in the browser, inspect graph facts, then run Euler search, coloring, or face counting and watch the result animate.
 
 Requirements:
 
@@ -33,11 +33,13 @@ The page can:
 - add or remove edges by clicking two vertices or by dragging
 - load presets such as C5, K4, House, Petersen, Utility, and Octahedral
 - generate cycles, complete graphs, complete bipartite graphs, random k-regular graphs, and random graphs
-- show graph facts: connected or not connected and tree or not a tree for an undirected graph, and weakly / strongly connected for a directed graph
+- show graph facts: connected or not connected, tree or not a tree, planar or not planar, and the B2 face count for an undirected graph
+- show weakly connected / strongly connected facts for a directed graph
 - run A1 tree check
 - run Euler circuit search from `src/A.py`, with the circuit drawn step by step
 - run B1 Welsh-Powell, smallest-last, random order, DSATUR, and heap DSATUR, with vertices colored in order
 - run B2 face counting and Euler formula verification
+- open a 2D view for B2: if the graph has a crossing-free drawing, each face is filled and labeled; if not, the graph is still drawn in 2D and the B2 count is reported
 
 Euler circuit mid-run on C8:
 
@@ -60,6 +62,8 @@ python src/B2.py
 
 `src/A.py` is the combined Bagian A program. It reports connectivity and tree facts, then Eulerian status and one Euler circuit when the graph is Eulerian.
 
+`src/B.py` is the combined Bagian B program. It reports B1 colorings, then the B2 face count and Euler formula check.
+
 ## Anggota
 
 | Nama                     | NIM      | Peran  |
@@ -72,15 +76,15 @@ python src/B2.py
 
 | Bagian | Soal | Isi                                                | PIC      | Status                                 |
 | ------ | ---- | -------------------------------------------------- | -------- | -------------------------------------- |
-| A      | 1    | Cek keterhubungan + cek pohon                      | 10123044 | Kode ada di `src/A1.py` dan `src/A.py`; laporan belum |
-| A      | 2    | Cek sirkuit Euler + Hierholzer                     | 13524011 | Kode ada di `src/A2.py` dan `src/A.py`; laporan belum |
-| B      | 1    | Pewarnaan greedy + eksperimen urutan titik         | 13524011 | Kode ada di `src/B1.py`; laporan belum |
-| B      | 2    | Hitung muka graf bidang + verifikasi Formula Euler | 10324016 | Kode ada di `src/B2.py` dan `src/B.py`; laporan belum |
-| A      | -    | Laporan PDF gabungan Soal 1 dan 2                  |          | Belum                                  |
-| B      | -    | Laporan PDF gabungan Soal 1 dan 2                  |          | Belum                                  |
-| -      | -    | Visualizer 3D untuk Bagian A dan B1                | 13524011 | Kode ada di `src/visualizer`           |
+| A      | 1    | Cek keterhubungan + cek pohon                      | 10123044 | Kode ada di `src/A1.py` dan `src/A.py` |
+| A      | 2    | Cek sirkuit Euler + Hierholzer                     | 13524011 | Kode ada di `src/A2.py` dan `src/A.py` |
+| B      | 1    | Pewarnaan greedy + eksperimen urutan titik         | 13524011 | Kode ada di `src/B1.py` dan `src/B.py` |
+| B      | 2    | Hitung muka graf bidang + verifikasi Formula Euler | 10324016 | Kode ada di `src/B2.py` dan `src/B.py` |
+| A      | -    | Laporan PDF gabungan Soal 1 dan 2                  |          | Draf A1 ada di `blob/`; draf A2 ada di `laporan/` |
+| B      | -    | Laporan PDF gabungan Soal 1 dan 2                  |          | Draf B2 ada di `blob/`; draf B1 ada di `laporan/` |
+| -      | -    | Visualizer 3D/2D untuk Bagian A dan B              | 13524011 | Kode ada di `src/visualizer`           |
 
-A1, A2, B1, dan B2 sudah dikerjakan di sisi kode. `src/A.py` menggabungkan A1 dan A2. `src/B.py` menggabungkan B1 dan B2. Visualizer 3D memakai `src/A.py` dan `src/B.py`. Yang masih perlu: tulis laporan, dan cantumkan sumber belajar.
+A1, A2, B1, dan B2 sudah dikerjakan di sisi kode. `src/A.py` menggabungkan A1 dan A2. `src/B.py` menggabungkan B1 dan B2. Visualizer memakai `src/A.py` dan `src/B.py`. Folder `laporan/` dan `blob/` tidak masuk git. Yang masih perlu: gabungkan laporan A dan B menjadi PDF pengumpulan, lalu kemas zip.
 
 ## Pembagian tugas dari soal
 
@@ -127,9 +131,7 @@ File saat ini: `src/B1.py`, digabung juga di `src/B.py`.
 
 File saat ini: `src/B2.py`, digabung juga di `src/B.py`.
 
-## Struktur repo yang disepakati
-
-Supaya pengumpulan tinggal dikemas:
+## Struktur repo
 
 ```text
 src/
@@ -142,25 +144,27 @@ src/
   visualizer/
     app.py
     algorithms.py
+    faces.py
     static/
-laporan/
-  laporan_A.pdf
-  laporan_B.pdf
+      index.html
+      app.js
+      style.css
 docs/
   screenshots/
 README.md
 ```
 
-Saat ini sudah ada `src/A.py`, `src/A1.py`, `src/A2.py`, `src/B.py`, `src/B1.py`, `src/B2.py`, dan `src/visualizer`.
+Folder lokal yang tidak di-commit: `laporan/` dan `blob/`.
 
 ## Konvensi kode
 
 - Bahasa: Python
-- Dependensi: `numpy` untuk A1, A2, A, dan B1, `flask` untuk visualizer
+- Dependensi: `numpy` untuk A, A2, B, dan B1, `flask` untuk visualizer
 - Matriks ketetanggaan: baris = titik asal, kolom = titik tujuan
-- Indeks titik mulai dari `0`
+- Indeks titik mulai dari `0` pada A, A2, B, B1, dan visualizer
 - Graf tak berarah: matriks harus simetris
 - Visualizer memakai `src/A.py` untuk fakta graf, pohon, dan sirkuit Euler, serta `src/B.py` untuk pewarnaan dan muka graf bidang
+- Gambar muka 2D memakai pelacak terpisah di `src/visualizer/faces.py`, tanpa mengubah `src/B2.py`
 
 Menjalankan program gabungan Bagian A:
 
@@ -175,6 +179,8 @@ Menjalankan A1:
 ```bash
 python src/A1.py
 ```
+
+Program menjalankan data uji bawaan, uji menyeluruh pada graf sederhana berlabel, lalu satu matriks contoh di dalam file.
 
 Menjalankan A2:
 
@@ -246,8 +252,8 @@ Unggah melalui Edunex memakai akun anggota dengan NIM terkecil.
 
 ## Checklist sebelum kumpul
 
-- [ ] Semua PIC sudah isi nama dan NIM
-- [ ] `A1.py`, `A2.py`, `B1.py`, `B2.py` jalan dengan masukan matriks ketetanggaan
+- [x] Semua PIC sudah isi nama dan NIM
+- [x] `A1.py`, `A2.py`, `B1.py`, `B2.py` jalan dengan masukan matriks ketetanggaan
 - [ ] Laporan A dan B sudah berisi algoritma, referensi, dan pengamatan
 - [ ] Sumber Hierholzer tercantum di laporan A
 - [ ] Eksperimen urutan pewarnaan tercantum di laporan B
