@@ -1,4 +1,5 @@
 import numpy as np
+from collections import deque
 
 def to_adjacency_list(graph: np.ndarray) -> list[list[int]]:
     """
@@ -167,7 +168,56 @@ def is_tree(graph: np.ndarray) -> bool:
                 edges += 1
 
     return edges == 2 * (graph.shape[0] - 1)
-    
+
+
+def validasi_matriks(A):
+    """Memastikan A adalah matriks ketetanggaan graf tak berarah."""
+    n = len(A)
+    if n == 0:
+        raise ValueError("Matriks kosong: graf minimal memiliki 1 simpul.")
+    if any(len(baris) != n for baris in A):
+        raise ValueError("Matriks ketetanggaan harus persegi (n x n).")
+    for i in range(n):
+        for j in range(n):
+            if int(A[i][j]) != A[i][j] or A[i][j] < 0:
+                raise ValueError("Elemen matriks harus bilangan bulat >= 0.")
+            if A[i][j] != A[j][i]:
+                raise ValueError("Matriks harus simetris (graf tak berarah).")
+    return n
+
+def bfs(A, awal=0):
+    """Mengembalikan daftar simpul yang terjangkau."""
+    n = len(A)
+    dikunjungi = [False] * n
+    dikunjungi[awal] = True
+    antrean = deque([awal])
+    urutan = []
+
+    while antrean:
+        u = antrean.popleft()
+        urutan.append(u)
+        for v in range(n):
+            if A[u][v] > 0 and not dikunjungi[v]:
+                dikunjungi[v] = True
+                antrean.append(v)
+    return urutan
+
+def graf_terhubung(A):
+    """ALGORITMA 1: True jika graf terhubung."""
+    n = validasi_matriks(A)
+    return len(bfs(A)) == n
+
+def jumlah_sisi(A):
+    """Menghitung sisi dari segitiga atas matriks, termasuk diagonal (loop)."""
+    n = len(A)
+    return sum(A[i][j] for i in range(n) for j in range(i, n))
+
+def graf_pohon(A):
+    """ALGORITMA 2: True jika graf terhubung dan memiliki tepat v - 1 sisi."""
+    if not graf_terhubung(A):          # memakai Algoritma 1
+        return False
+    return jumlah_sisi(A) == len(A) - 1
+
 
 def check_eulerian_directed(graph: np.ndarray, ignore_isolated: bool = True) -> bool:
     eulerian = True
@@ -408,6 +458,16 @@ if __name__ == "__main__":
             print("The graph is a tree.")
         else:
             print("The graph is not a tree.")
+
+        adj_list_matrix = adj_matrix.astype(int).tolist()
+        if graf_terhubung(adj_list_matrix):
+            print("A1: The graph is connected.")
+        else:
+            print("A1: The graph is not connected.")
+        if graf_pohon(adj_list_matrix):
+            print("A1: The graph is a tree.")
+        else:
+            print("A1: The graph is not a tree.")
 
     # check if the graph is eulerian
     if directed:

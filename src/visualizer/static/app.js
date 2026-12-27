@@ -7,6 +7,9 @@ const PALETTE = [
 ];
 
 const canvas = document.getElementById("scene");
+const planeCanvas = document.getElementById("plane");
+const planeCtx = planeCanvas.getContext("2d");
+const faceLegend = document.getElementById("face-legend");
 const statusEl = document.getElementById("status");
 const matrixInput = document.getElementById("matrix-input");
 const directedSwitch = document.getElementById("directed-switch");
@@ -36,6 +39,8 @@ const state = {
   lastResult: null,
   animating: false,
   editMode: "navigate",
+  planeView: false,
+  highlightFace: null,
 };
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
@@ -120,6 +125,22 @@ function hideColorHud() {
   hudSwatches.replaceChildren();
 }
 
+function hidePlaneView() {
+  state.planeView = false;
+  state.highlightFace = null;
+  planeCanvas.hidden = true;
+  canvas.hidden = false;
+  faceLegend.hidden = true;
+  faceLegend.replaceChildren();
+}
+
+function showPlaneView() {
+  state.planeView = true;
+  planeCanvas.hidden = false;
+  canvas.hidden = true;
+  resizePlane();
+}
+
 function showColorHud(colors) {
   const used = [...new Set(colors.filter((color) => color >= 0))].sort((a, b) => a - b);
   hudColors.hidden = false;
@@ -151,9 +172,13 @@ async function refreshFacts() {
     if (facts.directed) {
       const weak = facts.weakly_connected ? "weakly connected" : "not weakly connected";
       const strong = facts.strongly_connected ? "strongly connected" : "not strongly connected";
-      hudFacts.textContent = `${weak} · ${strong}`;
+      hudFacts.textContent = `${weak} | ${strong}`;
     } else {
-      hudFacts.textContent = facts.connected ? "connected" : "not connected";
+      const connected = facts.connected ? "connected" : "not connected";
+      const tree = facts.tree ? "tree" : "not a tree";
+      const planar = facts.planar ? "planar" : "not planar";
+      const faces = `${facts.faces} face${facts.faces === 1 ? "" : "s"}`;
+      hudFacts.textContent = `${connected} | ${tree} | ${planar} | ${faces}`;
     }
   } catch (error) {
     if (token !== factsToken) return;
@@ -418,6 +443,7 @@ function setGraph(matrix, directed = state.directed, positions = null) {
   state.selected = null;
   setLinkFrom(null);
   hideColorHud();
+  hidePlaneView();
   rebuildGraph(false, positions);
   fitCamera();
 }
@@ -431,6 +457,7 @@ function addVertex(position = null) {
   state.matrix = matrix;
   state.n = next;
   hideColorHud();
+  hidePlaneView();
   rebuildGraph(true);
   if (position) {
     vertices[next - 1].position.copy(position);
@@ -458,6 +485,7 @@ function deleteVertex(remove) {
   state.selected = null;
   setLinkFrom(null);
   hideColorHud();
+  hidePlaneView();
   rebuildGraph(false);
   kept.forEach((pos, i) => {
     vertices[i].position.copy(pos);
@@ -478,6 +506,7 @@ function setEdge(a, b, present) {
     state.matrix[b][a] = present ? 1 : 0;
   }
   hideColorHud();
+  hidePlaneView();
   rebuildEdges();
   syncMatrixField();
 }
@@ -538,12 +567,185 @@ function highlightEdge(u, v, color = 0xf0c27a) {
   }
 }
 
+function stageSize() {
+  const stage = document.getElementById("stage");
+  return { width: stage.clientWidth, height: stage.clientHeight };
+}
+
+function resizePlane() {
+  const { width, height } = stageSize();
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  planeCanvas.width = Math.max(1, Math.floor(width * ratio));
+  planeCanvas.height = Math.max(1, Math.floor(height * ratio));
+  planeCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  if (state.planeView && state.lastResult && state.lastResult.kind === "planar") {
+    drawPlane(state.lastResult, state.lastResult.face_regions ? state.lastResult.face_regions.length : 0);
+  }
+}
+
 function resize() {
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
+  const { width, height } = stageSize();
   renderer.setSize(width, height, false);
   camera.aspect = width / Math.max(height, 1);
   camera.updateProjectionMatrix();
+  resizePlane();
+}
+
+function planeTransform(result) {
+  const { width, height } = stageSize();
+  const positions = result.positions || [];
+  const xs = positions.map((point) => point[0]);
+  const ys = positions.map((point) => point[1]);
+  const minX = xs.length ? Math.min(...xs) : -1;
+  const maxX = xs.length ? Math.max(...xs) : 1;
+  const minY = ys.length ? Math.min(...ys) : -1;
+  const maxY = ys.length ? Math.max(...ys) : 1;
+  const pad = 72;
+  const spanX = Math.max(maxX - minX, 0.6);
+  const spanY = Math.max(maxY - minY, 0.6);
+  const scale = Math.min((width - pad * 2) / spanX, (height - pad * 2) / spanY);
+  const cx = width / 2;
+  const cy = height / 2;
+  const mx = (minX + maxX) / 2;
+  const my = (minY + maxY) / 2;
+  return (point) => [cx + (point[0] - mx) * scale, cy - (point[1] - my) * scale];
+}
+
+function fillFace(ctx, points, color, alpha) {
+  if (points.length < 3) return;
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+  for (let i = 1; i < points.length; i += 1) ctx.lineTo(points[i][0], points[i][1]);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.globalAlpha = alpha;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+function drawPlane(result, visibleFaces) {
+  const { width, height } = stageSize();
+  planeCtx.clearRect(0, 0, width, height);
+  planeCtx.fillStyle = "#05060a";
+  planeCtx.fillRect(0, 0, width, height);
+
+  const project = planeTransform(result);
+  const faces = result.face_regions || [];
+  const shown = faces.slice(0, Math.max(visibleFaces, 0));
+  const outer = shown.find((face) => face.outer);
+  if (outer) {
+    planeCtx.fillStyle = outer.color;
+    planeCtx.globalAlpha = state.highlightFace && state.highlightFace !== outer.id ? 0.08 : 0.16;
+    planeCtx.fillRect(0, 0, width, height);
+    planeCtx.globalAlpha = 1;
+  }
+
+  shown.filter((face) => !face.outer).forEach((face) => {
+    const points = (face.walk || []).map((vertex) => project(result.positions[vertex]));
+    const active = !state.highlightFace || state.highlightFace === face.id;
+    fillFace(planeCtx, points, face.color, active ? 0.42 : 0.12);
+    planeCtx.strokeStyle = face.color;
+    planeCtx.globalAlpha = active ? 0.9 : 0.25;
+    planeCtx.lineWidth = active ? 2 : 1;
+    if (points.length >= 3) {
+      planeCtx.beginPath();
+      planeCtx.moveTo(points[0][0], points[0][1]);
+      for (let i = 1; i < points.length; i += 1) planeCtx.lineTo(points[i][0], points[i][1]);
+      planeCtx.closePath();
+      planeCtx.stroke();
+    }
+    planeCtx.globalAlpha = 1;
+  });
+
+  planeCtx.strokeStyle = "rgba(214, 226, 255, 0.72)";
+  planeCtx.lineWidth = 1.6;
+  (result.drawing_edges || []).forEach(([u, v]) => {
+    const a = project(result.positions[u]);
+    const b = project(result.positions[v]);
+    planeCtx.beginPath();
+    planeCtx.moveTo(a[0], a[1]);
+    planeCtx.lineTo(b[0], b[1]);
+    planeCtx.stroke();
+  });
+
+  shown.forEach((face) => {
+    const [x, y] = project(face.centroid || [0, 0]);
+    planeCtx.fillStyle = face.color;
+    planeCtx.font = "600 13px Segoe UI, sans-serif";
+    planeCtx.textAlign = "center";
+    planeCtx.textBaseline = "middle";
+    const tag = face.outer ? `${face.label} outer` : face.label;
+    planeCtx.fillText(tag, x, y);
+  });
+
+  (result.positions || []).forEach((point, index) => {
+    const [x, y] = project(point);
+    planeCtx.beginPath();
+    planeCtx.fillStyle = "#dfe7f7";
+    planeCtx.arc(x, y, 11, 0, Math.PI * 2);
+    planeCtx.fill();
+    const label = String(index);
+    planeCtx.fillStyle = "#05060a";
+    planeCtx.font = "600 11px Segoe UI, sans-serif";
+    planeCtx.textAlign = "center";
+    planeCtx.textBaseline = "alphabetic";
+    const metrics = planeCtx.measureText(label);
+    const textY = y + (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
+    planeCtx.fillText(label, x, textY);
+  });
+}
+
+function renderFaceLegend(result) {
+  const faces = result.face_regions || [];
+  faceLegend.replaceChildren();
+  if (!faces.length) {
+    faceLegend.hidden = true;
+    return;
+  }
+  const title = document.createElement("strong");
+  title.textContent = "Faces";
+  faceLegend.append(title);
+  faces.forEach((face) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "face-chip";
+    const swatch = document.createElement("span");
+    swatch.className = "swatch";
+    swatch.style.background = face.color;
+    const text = document.createElement("span");
+    const verts = (face.vertices || []).join("-");
+    text.textContent = face.outer ? `${face.label} outer ${verts}` : `${face.label} ${verts}`;
+    chip.append(swatch, text);
+    chip.addEventListener("click", () => {
+      state.highlightFace = state.highlightFace === face.id ? null : face.id;
+      drawPlane(result, faces.length);
+    });
+    faceLegend.append(chip);
+  });
+  faceLegend.hidden = false;
+}
+
+async function animatePlanar(result) {
+  const token = ++animToken;
+  resetAppearance();
+  hideColorHud();
+  showPlaneView();
+  const faces = result.face_regions || [];
+  renderFaceLegend(result);
+  if (!result.planar) {
+    drawPlane(result, 0);
+    setStatus(result.message);
+    return;
+  }
+  for (let i = 1; i <= faces.length; i += 1) {
+    if (token !== animToken) return;
+    drawPlane(result, i);
+    const face = faces[i - 1];
+    setStatus(`Drawing ${face.label}${face.outer ? " (outer face)" : ""}.`);
+    await wait(420);
+  }
+  drawPlane(result, faces.length);
+  setStatus(result.message);
 }
 
 function updateCamera() {
@@ -713,6 +915,7 @@ function wait(ms) {
 
 async function animateEuler(result) {
   const token = ++animToken;
+  hidePlaneView();
   resetAppearance();
   hideColorHud();
   if (!result.eulerian) {
@@ -733,6 +936,7 @@ async function animateEuler(result) {
 
 async function animateColoring(result) {
   const token = ++animToken;
+  hidePlaneView();
   resetAppearance();
   const painted = Array(state.n).fill(-1);
   showColorHud(painted);
@@ -759,6 +963,22 @@ async function runAlgorithm(kind) {
       const result = await post("/api/euler", { matrix: state.matrix, directed: state.directed });
       state.lastResult = result;
       await animateEuler(result);
+    } else if (kind === "tree") {
+      hidePlaneView();
+      if (state.directed) {
+        setStatus("Tree check uses an undirected graph.");
+        return;
+      }
+      const facts = await post("/api/facts", { matrix: state.matrix, directed: false });
+      setStatus(facts.tree ? "The graph is a tree." : "The graph is not a tree.");
+    } else if (kind === "faces") {
+      if (state.directed) {
+        setStatus("Face counting uses an undirected graph.");
+        return;
+      }
+      const result = await post("/api/planar", { matrix: state.matrix, directed: false });
+      state.lastResult = result;
+      await animatePlanar(result);
     } else {
       if (state.directed) {
         setStatus("Vertex coloring uses an undirected graph.");
@@ -1048,6 +1268,7 @@ directedSwitch.addEventListener("click", () => {
     }
   }
   hideColorHud();
+  hidePlaneView();
   rebuildEdges();
   syncMatrixField();
 });
@@ -1066,6 +1287,7 @@ document.getElementById("replay").addEventListener("click", () => {
     return;
   }
   if (state.lastResult.kind === "euler") animateEuler(state.lastResult);
+  else if (state.lastResult.kind === "planar") animatePlanar(state.lastResult);
   else animateColoring(state.lastResult);
 });
 document.getElementById("reset-view").addEventListener("click", () => {
@@ -1075,6 +1297,7 @@ document.getElementById("reset-view").addEventListener("click", () => {
   rebuildGraph(false);
   resetAppearance();
   hideColorHud();
+  hidePlaneView();
 });
 
 panelResizer.addEventListener("pointerdown", (event) => {

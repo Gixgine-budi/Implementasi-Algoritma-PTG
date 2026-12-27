@@ -2,7 +2,7 @@
 
 ## Webapp, requirements, and build
 
-This repo includes a 3D graph visualizer for the Bagian A algorithms in `src/A.py` and the B1 vertex coloring algorithms. Build a directed or undirected graph in the browser, inspect connectivity, then run Euler search or coloring and watch the result animate.
+This repo includes a 3D graph visualizer for the Bagian A algorithms in `src/A.py` and the Bagian B algorithms in `src/B.py`. Build a directed or undirected graph in the browser, inspect connectivity and trees, then run Euler search, coloring, or face counting and watch the result animate.
 
 Requirements:
 
@@ -33,9 +33,11 @@ The page can:
 - add or remove edges by clicking two vertices or by dragging
 - load presets such as C5, K4, House, Petersen, Utility, and Octahedral
 - generate cycles, complete graphs, complete bipartite graphs, random k-regular graphs, and random graphs
-- show graph facts: connected or not connected for an undirected graph, and weakly / strongly connected for a directed graph
+- show graph facts: connected or not connected and tree or not a tree for an undirected graph, and weakly / strongly connected for a directed graph
+- run A1 tree check
 - run Euler circuit search from `src/A.py`, with the circuit drawn step by step
 - run B1 Welsh-Powell, smallest-last, random order, DSATUR, and heap DSATUR, with vertices colored in order
+- run B2 face counting and Euler formula verification
 
 Euler circuit mid-run on C8:
 
@@ -51,32 +53,34 @@ The command-line programs are still available:
 python src/A.py
 python src/A1.py
 python src/A2.py
+python src/B.py
 python src/B1.py
+python src/B2.py
 ```
 
 `src/A.py` is the combined Bagian A program. It reports connectivity and tree facts, then Eulerian status and one Euler circuit when the graph is Eulerian.
 
 ## Anggota
 
-| Nama                  | NIM       | Peran  |
-| --------------------- | --------- | ------ |
-| Muhammad Iqbal Raihan | 135524011 | A2, B1 |
-|                       |           |        |
-|                       |           |        |
+| Nama                     | NIM      | Peran  |
+| ------------------------ | -------- | ------ |
+| Amanda Eka Putri         | 10123044 | A1     |
+| Muhammad Amjad Firdaus   | 10324016 | B2     |
+| Muhammad Iqbal Raihan    | 13524011 | A2, B1 |
 
 ## Status pengerjaan
 
 | Bagian | Soal | Isi                                                | PIC      | Status                                 |
 | ------ | ---- | -------------------------------------------------- | -------- | -------------------------------------- |
-| A      | 1    | Cek keterhubungan + cek pohon                      | 13524011 | Kode ada di `src/A1.py` dan `src/A.py`; laporan belum |
+| A      | 1    | Cek keterhubungan + cek pohon                      | 10123044 | Kode ada di `src/A1.py` dan `src/A.py`; laporan belum |
 | A      | 2    | Cek sirkuit Euler + Hierholzer                     | 13524011 | Kode ada di `src/A2.py` dan `src/A.py`; laporan belum |
 | B      | 1    | Pewarnaan greedy + eksperimen urutan titik         | 13524011 | Kode ada di `src/B1.py`; laporan belum |
-| B      | 2    | Hitung muka graf bidang + verifikasi Formula Euler |          | Belum                                  |
+| B      | 2    | Hitung muka graf bidang + verifikasi Formula Euler | 10324016 | Kode ada di `src/B2.py` dan `src/B.py`; laporan belum |
 | A      | -    | Laporan PDF gabungan Soal 1 dan 2                  |          | Belum                                  |
 | B      | -    | Laporan PDF gabungan Soal 1 dan 2                  |          | Belum                                  |
 | -      | -    | Visualizer 3D untuk Bagian A dan B1                | 13524011 | Kode ada di `src/visualizer`           |
 
-A1, A2, dan B1 sudah dikerjakan di sisi kode. `src/A.py` menggabungkan A1 dan A2. Visualizer 3D memakai `src/A.py` dan `src/B1.py`. Yang masih perlu: B2, tulis laporan, dan cantumkan sumber belajar.
+A1, A2, B1, dan B2 sudah dikerjakan di sisi kode. `src/A.py` menggabungkan A1 dan A2. `src/B.py` menggabungkan B1 dan B2. Visualizer 3D memakai `src/A.py` dan `src/B.py`. Yang masih perlu: tulis laporan, dan cantumkan sumber belajar.
 
 ## Pembagian tugas dari soal
 
@@ -113,13 +117,15 @@ File saat ini: `src/A2.py`, digabung juga di `src/A.py`.
 
 Masukan: matriks ketetanggaan dan urutan titik. Keluaran: pewarnaan titik sejati.
 
-File saat ini: `src/B1.py`.
+File saat ini: `src/B1.py`, digabung juga di `src/B.py`.
 
 **Soal 2**
 
 1. Algoritma hitung banyak muka pada graf bidang.
 2. Pakai algoritma poin 1 untuk verifikasi Formula Euler.
 3. Implementasi Python.
+
+File saat ini: `src/B2.py`, digabung juga di `src/B.py`.
 
 ## Struktur repo yang disepakati
 
@@ -130,6 +136,7 @@ src/
   A.py
   A1.py
   A2.py
+  B.py
   B1.py
   B2.py
   visualizer/
@@ -144,7 +151,7 @@ docs/
 README.md
 ```
 
-Saat ini sudah ada `src/A.py`, `src/A1.py`, `src/A2.py`, `src/B1.py`, dan `src/visualizer`. File lain ditambahkan sesuai PIC masing-masing.
+Saat ini sudah ada `src/A.py`, `src/A1.py`, `src/A2.py`, `src/B.py`, `src/B1.py`, `src/B2.py`, dan `src/visualizer`.
 
 ## Konvensi kode
 
@@ -153,7 +160,7 @@ Saat ini sudah ada `src/A.py`, `src/A1.py`, `src/A2.py`, `src/B1.py`, dan `src/v
 - Matriks ketetanggaan: baris = titik asal, kolom = titik tujuan
 - Indeks titik mulai dari `0`
 - Graf tak berarah: matriks harus simetris
-- Visualizer memakai `src/A.py` untuk fakta graf dan sirkuit Euler
+- Visualizer memakai `src/A.py` untuk fakta graf, pohon, dan sirkuit Euler, serta `src/B.py` untuk pewarnaan dan muka graf bidang
 
 Menjalankan program gabungan Bagian A:
 
@@ -184,6 +191,22 @@ python src/B1.py
 ```
 
 Program meminta jumlah titik, matriks ketetanggaan, lalu jumlah percobaan urutan acak. Keluarannya memuat pewarnaan Welsh-Powell, smallest-last, DSATUR, dan hasil urutan acak.
+
+Menjalankan B2:
+
+```bash
+python src/B2.py
+```
+
+Program meminta orde graf, lalu jumlah sisi antar setiap pasang titik. Keluarannya memuat banyaknya muka dan hasil verifikasi Formula Euler.
+
+Menjalankan program gabungan Bagian B:
+
+```bash
+python src/B.py
+```
+
+Program meminta jumlah titik dan matriks ketetanggaan, lalu mencetak hasil pewarnaan B1 serta banyaknya muka dan verifikasi Formula Euler.
 
 ## Isi laporan
 
