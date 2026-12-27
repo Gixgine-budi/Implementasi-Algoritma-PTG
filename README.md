@@ -80,11 +80,11 @@ python src/B2.py
 | A      | 2    | Cek sirkuit Euler + Hierholzer                     | 13524011 | Kode ada di `src/A2.py` dan `src/A.py` |
 | B      | 1    | Pewarnaan greedy + eksperimen urutan titik         | 13524011 | Kode ada di `src/B1.py` dan `src/B.py` |
 | B      | 2    | Hitung muka graf bidang + verifikasi Formula Euler | 10324016 | Kode ada di `src/B2.py` dan `src/B.py` |
-| A      | -    | Laporan PDF gabungan Soal 1 dan 2                  |          | Draf A1 ada di `blob/`; draf A2 ada di `laporan/` |
-| B      | -    | Laporan PDF gabungan Soal 1 dan 2                  |          | Draf B2 ada di `blob/`; draf B1 ada di `laporan/` |
+| A      | -    | Laporan PDF gabungan Soal 1 dan 2                  |          | Belum digabung menjadi PDF pengumpulan |
+| B      | -    | Laporan PDF gabungan Soal 1 dan 2                  |          | Belum digabung menjadi PDF pengumpulan |
 | -      | -    | Visualizer 3D/2D untuk Bagian A dan B              | 13524011 | Kode ada di `src/visualizer`           |
 
-A1, A2, B1, dan B2 sudah dikerjakan di sisi kode. `src/A.py` menggabungkan A1 dan A2. `src/B.py` menggabungkan B1 dan B2. Visualizer memakai `src/A.py` dan `src/B.py`. Folder `laporan/` dan `blob/` tidak masuk git. Yang masih perlu: gabungkan laporan A dan B menjadi PDF pengumpulan, lalu kemas zip.
+A1, A2, B1, dan B2 sudah dikerjakan di sisi kode. `src/A.py` menggabungkan A1 dan A2. `src/B.py` menggabungkan B1 dan B2. Visualizer memakai `src/A.py` dan `src/B.py`. Yang masih perlu: gabungkan laporan A dan B menjadi PDF pengumpulan, lalu kemas zip.
 
 ## Pembagian tugas dari soal
 
@@ -153,8 +153,6 @@ docs/
   screenshots/
 README.md
 ```
-
-Folder lokal yang tidak di-commit: `laporan/` dan `blob/`.
 
 ## Konvensi kode
 
