@@ -6,7 +6,7 @@ from pathlib import Path
 
 from flask import Flask, jsonify, request, send_from_directory
 
-from algorithms import graph_facts, run_coloring, run_euler
+from algorithms import graph_facts, run_coloring, run_euler, run_planar
 
 ROOT = Path(__file__).resolve().parent
 app = Flask(__name__, static_folder=str(ROOT / "static"), static_url_path="")
@@ -32,6 +32,16 @@ def api_euler():
     payload = request.get_json(force=True, silent=True) or {}
     try:
         result = run_euler(payload.get("matrix", []), bool(payload.get("directed", False)))
+        return jsonify(result)
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
+
+@app.post("/api/planar")
+def api_planar():
+    payload = request.get_json(force=True, silent=True) or {}
+    try:
+        result = run_planar(payload.get("matrix", []), bool(payload.get("directed", False)))
         return jsonify(result)
     except Exception as exc:
         return jsonify({"ok": False, "error": str(exc)}), 400

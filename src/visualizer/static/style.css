@@ -241,19 +241,66 @@ textarea {
 #stage {
   position: relative;
   min-width: 0;
+  overflow: hidden;
 }
 
-#scene {
+#scene,
+#plane {
   display: block;
   width: 100%;
   height: 100%;
 }
 
+#plane {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #05060a;
+}
+
+#plane[hidden],
+#face-legend[hidden] {
+  display: none;
+}
+
+#face-legend {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 220px;
+  max-height: calc(100% - 36px);
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(8, 9, 14, 0.82);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.face-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.face-chip .swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
 #hud {
   position: absolute;
   left: 22px;
+  right: 22px;
   bottom: 18px;
   display: flex;
+  flex-wrap: wrap;
   gap: 14px;
   align-items: center;
   color: var(--muted);

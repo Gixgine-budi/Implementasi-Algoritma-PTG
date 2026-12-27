@@ -19,7 +19,8 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 import A  # noqa: E402
-import B1  # noqa: E402
+import B  # noqa: E402
+from faces import trace_planar_faces  # noqa: E402
 
 
 def _as_matrix(matrix) -> np.ndarray:
@@ -54,10 +55,15 @@ def graph_facts(matrix, directed: bool) -> dict:
         }
     if not A.check_symmetric(graph):
         raise ValueError("Undirected graphs need a symmetric adjacency matrix.")
+    matrix_list = graph.astype(int).tolist()
+    drawing = trace_planar_faces(graph)
     return {
         "kind": "facts",
         "directed": False,
-        "connected": bool(A.check_connected(graph, False)),
+        "connected": bool(A.graf_terhubung(matrix_list)),
+        "tree": bool(A.graf_pohon(matrix_list)),
+        "planar": bool(drawing["planar"]),
+        "faces": int(B.count_faces(graph)),
     }
 
 
@@ -89,7 +95,7 @@ def run_euler(matrix, directed: bool) -> dict:
 
 
 def _greedy_steps(graph: np.ndarray, ordering: np.ndarray) -> tuple[list[int], list[dict]]:
-    colors = B1.greedy_coloring(graph, ordering)
+    colors = B.greedy_coloring(graph, ordering)
     steps = []
     partial = np.full(graph.shape[0], -1, dtype=int)
     for vertex in _to_int_list(ordering):
@@ -125,7 +131,7 @@ def _dsatur_trace(graph: np.ndarray) -> tuple[list[int], list[int], list[dict]]:
                 best_vertex = i
 
         used = set()
-        for neighbor in B1.get_neighbors(graph, best_vertex):
+        for neighbor in B.get_neighbors(graph, best_vertex):
             if colors[neighbor] != -1:
                 used.add(int(colors[neighbor]))
         color = 0
@@ -134,10 +140,10 @@ def _dsatur_trace(graph: np.ndarray) -> tuple[list[int], list[int], list[dict]]:
         colors[best_vertex] = color
         ordering.append(int(best_vertex))
 
-        neighbors = B1.get_neighbors(graph, best_vertex)
+        neighbors = B.get_neighbors(graph, best_vertex)
         for neighbor in neighbors:
             used_colors = set()
-            for other in B1.get_neighbors(graph, neighbor):
+            for other in B.get_neighbors(graph, neighbor):
                 if colors[other] != -1:
                     used_colors.add(int(colors[other]))
             saturation[neighbor] = len(used_colors)
@@ -148,7 +154,7 @@ def _dsatur_trace(graph: np.ndarray) -> tuple[list[int], list[int], list[dict]]:
             "colors": _to_int_list(colors),
         })
 
-    official = _to_int_list(B1.dsatur_coloring(graph))
+    official = _to_int_list(B.dsatur_coloring(graph))
     if official != _to_int_list(colors):
         colors = np.array(official, dtype=int)
     return _to_int_list(colors), ordering, steps
@@ -158,7 +164,7 @@ def _dsatur_fast_trace(graph: np.ndarray) -> tuple[list[int], list[int], list[di
     import heapq
 
     n = graph.shape[0]
-    adj = B1.to_adjacency_list(graph)
+    adj = B.to_adjacency_list(graph)
     degree = np.array([len(adj[v]) for v in range(n)], dtype=int)
     saturation = np.zeros(n, dtype=int)
     colors = np.full(n, -1, dtype=int)
@@ -214,24 +220,24 @@ def _dsatur_fast_trace(graph: np.ndarray) -> tuple[list[int], list[int], list[di
 
 def run_coloring(matrix, method: str) -> dict:
     graph = _as_matrix(matrix)
-    if not B1.check_symmetric(graph):
+    if not B.check_symmetric(graph):
         raise ValueError("Vertex coloring expects an undirected graph.")
-    if B1.check_loop(graph):
+    if B.check_loop(graph):
         raise ValueError("Vertex coloring expects a graph without loops.")
 
     method = method.lower()
     if method == "welsh_powell":
-        ordering = B1.welsh_powell_ordering(graph)
+        ordering = B.welsh_powell_ordering(graph)
         colors, steps = _greedy_steps(graph, ordering)
         order_list = _to_int_list(ordering)
         label = "Welsh-Powell"
     elif method == "smallest_last":
-        ordering = B1.smallest_last_ordering(graph)
+        ordering = B.smallest_last_ordering(graph)
         colors, steps = _greedy_steps(graph, ordering)
         order_list = _to_int_list(ordering)
         label = "Smallest-last"
     elif method == "random":
-        ordering = B1.random_ordering(graph)
+        ordering = B.random_ordering(graph)
         colors, steps = _greedy_steps(graph, ordering)
         order_list = _to_int_list(ordering)
         label = "Random order"
@@ -254,4 +260,42 @@ def run_coloring(matrix, method: str) -> dict:
         "steps": steps,
         "color_count": int(used),
         "message": f"{label} used {used} color{'s' if used != 1 else ''}.",
+    }
+
+
+def run_planar(matrix, directed: bool) -> dict:
+    if directed:
+        raise ValueError("Face counting uses an undirected graph.")
+    graph = _as_matrix(matrix)
+    if not B.check_symmetric(graph):
+        raise ValueError("Face counting expects an undirected graph.")
+    vertices = int(graph.shape[0])
+    edges = int(B.count_edges(graph))
+    faces = int(B.count_faces(graph))
+    euler = vertices - edges + faces
+    holds = euler == 2
+    drawing = trace_planar_faces(graph)
+    if drawing["planar"]:
+        message = (
+            f"Faces: {faces}. Euler formula {vertices} - {edges} + {faces} = {euler}. "
+            + ("Euler formula holds." if holds else "Euler formula does not hold.")
+        )
+    else:
+        message = (
+            f"Faces: {faces}. Euler formula {vertices} - {edges} + {faces} = {euler}. "
+            + ("Euler formula holds." if holds else "Euler formula does not hold.")
+            + " This graph has no crossing-free plane drawing, so the faces cannot be filled in 2D."
+        )
+    return {
+        "kind": "planar",
+        "vertices": vertices,
+        "edges": edges,
+        "faces": faces,
+        "euler": euler,
+        "holds": holds,
+        "planar": drawing["planar"],
+        "positions": drawing["positions"],
+        "drawing_edges": drawing["edges"],
+        "face_regions": drawing["faces"],
+        "message": message,
     }
